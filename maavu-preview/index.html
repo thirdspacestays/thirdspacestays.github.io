@@ -77,15 +77,15 @@ const CONFIG={
 const IMG={"outside": "assets/outside.jpg", "veranda": "assets/veranda.jpg", "verandaNight": "assets/verandaNight.jpg", "door": "assets/door.jpg", "living": "assets/living.jpg", "bedroom": "assets/bedroom.jpg", "corner": "assets/corner.jpg", "detail": "assets/detail.jpg", "logo": "assets/logo.png"};
 /* ===== CLICK-THROUGH TOUR: edit stages here ===== */
 const STAGES=[
- {video:"assets/intro.mp4",spots:[{label:"Veranda",x:.5,y:.62,go:1}]},
- {video:"assets/veranda.mp4",spots:[{label:"Living room",x:.5,y:.45,go:2}]},
- {video:"assets/living.mp4",spots:[{label:"Kitchen",x:.18,y:.55,show:"kitchen"},{label:"Bedroom",x:.82,y:.5,go:3}]},
- {video:"assets/bedroom.mp4",spots:[{label:"More photos",x:.5,y:.8,show:"bedroom"}]}
+ {video:"assets/intro.mp4?v=3",spots:[{label:"Veranda",x:.5,y:.62,go:1}]},
+ {video:"assets/veranda.mp4?v=3",spots:[{label:"Living room",x:.5,y:.45,go:2}]},
+ {video:"assets/living.mp4?v=3",spots:[{label:"Kitchen",x:.18,y:.55,show:"kitchen"},{label:"Bedroom",x:.82,y:.5,go:3}]},
+ {video:"assets/bedroom.mp4?v=3",spots:[{label:"More photos",x:.5,y:.8,show:"bedroom"}]}
 ];
 const GALLERY={bedroom:{title:"Bedroom",imgs:["bedroom","corner","detail"]},kitchen:{title:"Kitchen",imgs:["../maavu_p15.jpg","../maavu_p16.jpg"]}};
 /* video: add  video:"path/to/clip.mp4"  to any scene to play a muted loop over its photo */
 const SCENES=[
- {step:"Outside",title:"Under the mango tree, stay for the evenings.",img:"outside",tour:true,video:"assets/intro.mp4"},
+ {step:"Outside",title:"Under the mango tree, stay for the evenings.",img:"outside",tour:true,video:"assets/intro.mp4?v=3"},
  {step:"The main veranda",title:"Where every evening begins",text:"A large covered verandah with a wooden swing, a daybed, cane stools and string lights. Made for slow mornings and long evening conversations.",img:"veranda"},
  {step:"The main veranda",title:"Even better after dark",text:"String lights, lanterns and soft curtains.",img:"verandaNight"},
  {step:"The doorway",title:"Step inside",text:"A terracotta arch wall, floating shelves of plants and books, warm lamp light.",img:"door"},
