@@ -106,7 +106,7 @@ const STAGES=[
  {video:"assets/veranda.mp4",spots:[{label:"Living room",x:.5,y:.45,go:2}]},
  {video:"assets/living.mp4",spots:[{label:"Kitchen",x:.18,y:.55,show:"kitchen"},{label:"Bedroom",x:.82,y:.5,show:"bedroom"}]}
 ];
-const GALLERY={bedroom:{title:"Bedroom",imgs:["bedroom","corner","detail"]},kitchen:{title:"Kitchen",imgs:[],note:"Kitchen walkthrough coming soon."}};
+const GALLERY={bedroom:{title:"Bedroom",imgs:["bedroom","corner","detail"]},kitchen:{title:"Kitchen",imgs:["../maavu_p15.jpg","../maavu_p16.jpg"]}};
 function tour(d,s){
  d.querySelectorAll(".main").forEach(e=>e.remove());d.querySelector(".cap").style.display="none";
  const w=document.createElement("div");w.className="vwrap";
@@ -126,7 +126,7 @@ function tour(d,s){
  load(0,false);let started=0;
  new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!started){started=1;v.play().catch(()=>w.classList.add("needplay"));setTimeout(()=>{if(v.paused&&!v.ended&&!w.classList.contains("ready"))w.classList.add("needplay")},2500)}}),{root:story,threshold:.6}).observe(d);
 }
-function openG(k){const g=GALLERY[k],o=document.createElement("div");o.className="gal";o.innerHTML='<button class="x" aria-label="Close">×</button><h3>'+g.title+'</h3><div class="gi">'+(g.imgs.map(i=>'<img src="'+IMG[i]+'" alt="'+g.title+'">').join("")||'<p>'+g.note+'</p>')+'</div>';o.onclick=e=>{if(e.target===o||e.target.className==="x")o.remove()};document.body.appendChild(o)}
+function openG(k){const g=GALLERY[k],o=document.createElement("div");o.className="gal";o.innerHTML='<button class="x" aria-label="Close">×</button><h3>'+g.title+'</h3><div class="gi">'+(g.imgs.map(i=>'<img src="'+(IMG[i]||i)+'" alt="'+g.title+'">').join("")||'<p>'+g.note+'</p>')+'</div>';o.onclick=e=>{if(e.target===o||e.target.className==="x")o.remove()};document.body.appendChild(o)}
 const info=document.createElement("section");info.className="scene end info";info.setAttribute("aria-label","The stay");
 info.innerHTML='<div class="step">The stay</div><h2>An entire private 1BHK</h2><p>Architect-curated, in a quiet lane in Hennur, Bengaluru.</p><ul class="facts"><li>A large covered verandah</li><li>Living room</li><li>Bedroom with a queen bed</li><li>Bathroom</li><li>Kitchen with a fridge and water purifier</li></ul><div class="who">Couples · Solo travellers · Remote workers · Short city stays</div><p class="addr">Satyam Greens, 6th Cross, Mallappa Layout, DVR Layout, Hennur Gardens, Bengaluru 560113</p><a class="btn alt" target="_blank" rel="noopener" href="'+CONFIG.maps+'">Open in Google Maps</a>';
 story.appendChild(info);
