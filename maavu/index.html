@@ -77,14 +77,15 @@ const CONFIG={
 const IMG={"outside": "assets/outside.jpg", "veranda": "assets/veranda.jpg", "verandaNight": "assets/verandaNight.jpg", "door": "assets/door.jpg", "living": "assets/living.jpg", "bedroom": "assets/bedroom.jpg", "corner": "assets/corner.jpg", "detail": "assets/detail.jpg", "logo": "assets/logo.png"};
 /* ===== CLICK-THROUGH TOUR: edit stages here ===== */
 const STAGES=[
- {video:"assets/intro.mp4",spots:[{label:"Veranda",x:.5,y:.62,go:1}]},
- {video:"assets/veranda.mp4",spots:[{label:"Living room",x:.5,y:.45,go:2}]},
- {video:"assets/living.mp4",spots:[{label:"Kitchen",x:.18,y:.55,show:"kitchen"},{label:"Bedroom",x:.82,y:.5,show:"bedroom"}]}
+ {video:"assets/intro.mp4?v=3",spots:[{label:"Veranda",x:.5,y:.62,go:1}]},
+ {video:"assets/veranda.mp4?v=3",spots:[{label:"Living room",x:.5,y:.45,go:2}]},
+ {video:"assets/living.mp4?v=3",spots:[{label:"Kitchen",x:.18,y:.55,show:"kitchen"},{label:"Bedroom",x:.82,y:.5,go:3}]},
+ {video:"assets/bedroom.mp4?v=3",spots:[{label:"More photos",x:.5,y:.8,show:"bedroom"}]}
 ];
 const GALLERY={bedroom:{title:"Bedroom",imgs:["bedroom","corner","detail"]},kitchen:{title:"Kitchen",imgs:["../maavu_p15.jpg","../maavu_p16.jpg"]}};
 /* video: add  video:"path/to/clip.mp4"  to any scene to play a muted loop over its photo */
 const SCENES=[
- {step:"Outside",title:"Under the mango tree, stay for the evenings.",img:"outside",tour:true,video:"assets/intro.mp4"},
+ {step:"Outside",title:"Under the mango tree, stay for the evenings.",img:"outside",tour:true,video:"assets/intro.mp4?v=3"},
  {step:"The main veranda",title:"Where every evening begins",text:"A large covered verandah with a wooden swing, a daybed, cane stools and string lights. Made for slow mornings and long evening conversations.",img:"veranda"},
  {step:"The main veranda",title:"Even better after dark",text:"String lights, lanterns and soft curtains.",img:"verandaNight"},
  {step:"The doorway",title:"Step inside",text:"A terracotta arch wall, floating shelves of plants and books, warm lamp light.",img:"door"},
@@ -112,7 +113,7 @@ function tour(d,s){
  const w=document.createElement("div");w.className="vwrap";
  w.innerHTML='<video class="vid" poster="'+IMG[s.img]+'" muted playsinline preload="auto"></video><div class="fade"></div><div class="np"><button class="play">▶ Play</button><button class="skip">Skip</button></div><div class="spots"></div><button class="back" hidden>← Back</button>';
  d.insertBefore(w,d.querySelector(".shade"));
- STAGES.slice(1).forEach(t=>{const l=document.createElement("link");l.rel="preload";l.as="video";l.href=t.video;document.head.appendChild(l)});
+ const pre={};const prefetch=i=>{STAGES[i].spots.forEach(o=>{if(o.go!=null&&!pre[o.go]){const x=document.createElement("video");x.muted=true;x.preload="auto";x.src=STAGES[o.go].video;x.load();pre[o.go]=x}})};
  const v=w.querySelector("video"),sp=w.querySelector(".spots"),fd=w.querySelector(".fade"),bk=w.querySelector(".back");let cur=0,hist=[];
  const pos=(x,y)=>{const r=w.getBoundingClientRect(),vw=v.videoWidth||1280,vh=v.videoHeight||720,sc=Math.max(r.width/vw,r.height/vh);return[(r.width-vw*sc)/2+x*vw*sc,(r.height-vh*sc)/2+y*vh*sc]};
  const place=()=>sp.querySelectorAll(".dot").forEach(b=>{const[x,y]=pos(+b.dataset.x,+b.dataset.y);b.style.left=x+"px";b.style.top=y+"px"});
@@ -120,7 +121,7 @@ function tour(d,s){
  const load=(i,play)=>{cur=i;w.classList.remove("ready");v.src=STAGES[i].video;v.load();if(play)v.play().catch(()=>w.classList.add("needplay"))};
  const go=i=>{hist.push(cur);bk.hidden=true;w.classList.remove("ready");fd.classList.add("on");setTimeout(()=>{load(i,true);v.addEventListener("playing",()=>fd.classList.remove("on"),{once:true});setTimeout(()=>fd.classList.remove("on"),1500)},350)};
  bk.onclick=()=>{const i=hist.pop();fd.classList.add("on");setTimeout(()=>{load(i,false);v.addEventListener("loadeddata",()=>{v.currentTime=Math.max(0,v.duration-.05)},{once:true});v.addEventListener("seeked",()=>{fd.classList.remove("on");ready()},{once:true})},350)};
- v.addEventListener("loadedmetadata",place);addEventListener("resize",place);
+ v.addEventListener("loadedmetadata",place);v.addEventListener("canplaythrough",()=>prefetch(cur));addEventListener("resize",place);
  v.addEventListener("ended",ready);v.addEventListener("playing",()=>w.classList.remove("needplay"));v.addEventListener("error",ready);
  w.querySelector(".play").onclick=()=>{w.classList.remove("needplay");v.play().catch(ready)};w.querySelector(".skip").onclick=()=>{w.classList.remove("needplay");v.pause();ready()};
  load(0,false);let started=0;
