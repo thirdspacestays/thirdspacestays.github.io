@@ -26,6 +26,7 @@ header a{pointer-events:auto;color:var(--ink);font-size:11px;letter-spacing:.2em
 #rail{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:12px}
 #rail button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:#fbf3e455;cursor:pointer;transition:.3s}
 #rail button.on{background:var(--cream);height:24px;border-radius:8px}
+#wa{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:7;width:54px;height:54px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px #0006}
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;background:linear-gradient(to top,#150e0af0,#150e0a00)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--cream);color:#2a1a10;font-weight:500;font-size:14px;padding:14px 22px;border-radius:99px;text-decoration:none;flex:1;max-width:340px}
 .btn.alt{background:#0007;color:var(--ink);border:1px solid #fbf3e455;flex:0 0 auto;backdrop-filter:blur(8px)}
@@ -62,7 +63,7 @@ header a{pointer-events:auto;color:var(--ink);font-size:11px;letter-spacing:.2em
 <header><img src="assets/logo.png" alt="Third Space"><a href="https://thirdspacestays.in" target="_blank" rel="noopener">Website</a></header>
 <nav id="rail" aria-label="Walkthrough steps"></nav>
 <main id="story" tabindex="0"></main>
-<div id="dock"><a class="btn" id="wa" target="_blank" rel="noopener">Book on WhatsApp</a></div>
+<div id="dock"><a class="btn" id="ab" target="_blank" rel="noopener">Book on Airbnb</a></div><a id="wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30" fill="#fff"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.300 1.7 6.6 1.700 7.200 0 13-5.700 13-12.800S23.200 3 16 3zm0 23.400c-2.100 0-4.100-.6-5.800-1.700l-.4-.3-3.800 1.200 1.200-3.700-.3-.4a10.400 10.400 0 0 1-1.700-5.700C5.200 10 10 5.300 16 5.300S26.800 10 26.800 15.800 22 26.400 16 26.400zm5.900-7.900c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.200-.8 1-1 1.200-.4.200-.7.100a8.800 8.800 0 0 1-4.400-3.800c-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.5l-1-2.400c-.3-.6-.5-.5-.7-.5h-.6a1.200 1.200 0 0 0-.9.400 3.600 3.600 0 0 0-1.100 2.700c0 1.600 1.200 3.100 1.300 3.300s2.300 3.500 5.500 4.900c2 .9 2.800.9 3.800.8.600-.1 1.900-.8 2.200-1.500s.3-1.400.2-1.500-.3-.2-.6-.3z"/></svg></a>
 <script>
 /* ===== EDIT HERE ===== */
 const CONFIG={
@@ -97,7 +98,7 @@ const SCENES=[
 /* ===================== */
 const $=s=>document.querySelector(s),story=$("#story"),rail=$("#rail");
 const wa="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(CONFIG.message);
-$("#wa").href=wa;
+$("#wa").href=wa;$("#ab").href=CONFIG.airbnb;
 const pad=n=>String(n).padStart(2,"0");
 SCENES.forEach((s,i)=>{
  const d=document.createElement("section");d.className="scene";d.setAttribute("aria-label",s.step);
@@ -132,7 +133,7 @@ const info=document.createElement("section");info.className="scene end info";inf
 info.innerHTML='<div class="step">The stay</div><h2>An entire private 1BHK</h2><p>Architect-curated, in a quiet lane in Hennur, Bengaluru.</p><ul class="facts"><li>A large covered verandah</li><li>Living room</li><li>Bedroom with a queen bed</li><li>Bathroom</li><li>Kitchen with a fridge and water purifier</li></ul><div class="who">Couples · Solo travellers · Remote workers · Short city stays</div><p class="addr">Satyam Greens, 6th Cross, Mallappa Layout, DVR Layout, Hennur Gardens, Bengaluru 560113</p><a class="btn alt" target="_blank" rel="noopener" href="'+CONFIG.maps+'">Open in Google Maps</a>';
 story.appendChild(info);
 const end=document.createElement("section");end.className="scene end";end.setAttribute("aria-label","Book your stay");
-end.innerHTML='<img src="'+IMG.logo+'" alt="Third Space"><h2>Maavu is ready for you</h2><p>Tell us your dates and we’ll take it from there.</p><a class="btn" target="_blank" rel="noopener" href="'+wa+'">Book on WhatsApp</a><a class="btn alt" style="margin-top:12px" target="_blank" rel="noopener" href="'+CONFIG.airbnb+'">Book on Airbnb</a><div class="links"><a target="_blank" rel="noopener" href="'+CONFIG.instagram+'">@maavu.thirdspace</a> · <a href="mailto:'+CONFIG.email+'">'+CONFIG.email+'</a> · <a target="_blank" rel="noopener" href="'+CONFIG.website+'">thirdspacestays.in</a></div>';
+end.innerHTML='<img src="'+IMG.logo+'" alt="Third Space"><h2>Maavu is ready for you</h2><p>Tell us your dates and we’ll take it from there.</p><a class="btn" target="_blank" rel="noopener" href="'+CONFIG.airbnb+'">Book on Airbnb</a><a class="btn alt" style="margin-top:12px" target="_blank" rel="noopener" href="'+wa+'">Chat on WhatsApp</a><div class="links"><a target="_blank" rel="noopener" href="'+CONFIG.instagram+'">@maavu.thirdspace</a> · <a href="mailto:'+CONFIG.email+'">'+CONFIG.email+'</a> · <a target="_blank" rel="noopener" href="'+CONFIG.website+'">thirdspacestays.in</a></div>';
 story.appendChild(end);
 const scenes=[...story.children];
 scenes.forEach((s,i)=>{const b=document.createElement("button");b.setAttribute("aria-label","Go to step "+(i+1));b.onclick=()=>s.scrollIntoView({behavior:"smooth"});rail.appendChild(b)});
