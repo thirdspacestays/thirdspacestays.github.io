@@ -75,6 +75,13 @@ const CONFIG={
  maps:"https://www.google.com/maps/search/?api=1&query=Satyam%20Greens%2C%20DVR%20Layout%2C%20Hennur%20Gardens%2C%20Bengaluru%20560113"
 };
 const IMG={"outside": "assets/outside.jpg", "veranda": "assets/veranda.jpg", "verandaNight": "assets/verandaNight.jpg", "door": "assets/door.jpg", "living": "assets/living.jpg", "bedroom": "assets/bedroom.jpg", "corner": "assets/corner.jpg", "detail": "assets/detail.jpg", "logo": "assets/logo.png"};
+/* ===== CLICK-THROUGH TOUR: edit stages here ===== */
+const STAGES=[
+ {video:"assets/intro.mp4",spots:[{label:"Veranda",x:.5,y:.62,go:1}]},
+ {video:"assets/veranda.mp4",spots:[{label:"Living room",x:.5,y:.45,go:2}]},
+ {video:"assets/living.mp4",spots:[{label:"Kitchen",x:.18,y:.55,show:"kitchen"},{label:"Bedroom",x:.82,y:.5,show:"bedroom"}]}
+];
+const GALLERY={bedroom:{title:"Bedroom",imgs:["bedroom","corner","detail"]},kitchen:{title:"Kitchen",imgs:["../maavu_p15.jpg","../maavu_p16.jpg"]}};
 /* video: add  video:"path/to/clip.mp4"  to any scene to play a muted loop over its photo */
 const SCENES=[
  {step:"Outside",title:"Under the mango tree, stay for the evenings.",img:"outside",tour:true,video:"assets/intro.mp4"},
@@ -100,13 +107,6 @@ SCENES.forEach((s,i)=>{
   +(s.text?'<p>'+s.text+'</p>':"")+(s.hint?'<div class="hint">'+s.hint+' ↓</div>':"")+'</div>';
  if(s.tour)tour(d,s);story.appendChild(d);
 });
-/* ===== CLICK-THROUGH TOUR: edit stages here ===== */
-const STAGES=[
- {video:"assets/intro.mp4",spots:[{label:"Veranda",x:.5,y:.62,go:1}]},
- {video:"assets/veranda.mp4",spots:[{label:"Living room",x:.5,y:.45,go:2}]},
- {video:"assets/living.mp4",spots:[{label:"Kitchen",x:.18,y:.55,show:"kitchen"},{label:"Bedroom",x:.82,y:.5,show:"bedroom"}]}
-];
-const GALLERY={bedroom:{title:"Bedroom",imgs:["bedroom","corner","detail"]},kitchen:{title:"Kitchen",imgs:["../maavu_p15.jpg","../maavu_p16.jpg"]}};
 function tour(d,s){
  d.querySelectorAll(".main").forEach(e=>e.remove());d.querySelector(".cap").style.display="none";
  const w=document.createElement("div");w.className="vwrap";
