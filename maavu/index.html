@@ -44,6 +44,10 @@ header a{pointer-events:auto;color:var(--ink);font-size:11px;letter-spacing:.2em
 .dot span{position:absolute;top:46px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#150e0acc;padding:7px 14px;border-radius:99px;font-size:12px;letter-spacing:.08em;color:var(--ink)}
 .vwrap.ready .dot{opacity:1;pointer-events:auto}
 .vwrap.lit .dot{background:#ffd9a0aa;border-color:#ffd9a0}
+.fade{position:absolute;inset:0;background:#150e0a;opacity:0;transition:opacity .35s;pointer-events:none;z-index:1}.fade.on{opacity:1}
+.spots .dot{opacity:0;pointer-events:none}.vwrap.ready .spots .dot{opacity:1;pointer-events:auto}
+.back{position:absolute;left:14px;top:calc(70px + env(safe-area-inset-top,0px));z-index:3;border:1px solid #fff8;background:#150e0acc;color:var(--ink);padding:8px 14px;border-radius:99px;font-size:12px;cursor:pointer}
+.gal{position:fixed;inset:0;z-index:20;background:#150e0af2;overflow-y:auto;padding:70px 16px 40px;text-align:center}.gal h3{font:italic 500 32px var(--serif);margin-bottom:16px}.gal .gi{display:grid;gap:12px;max-width:900px;margin:auto}.gal img{width:100%;border-radius:12px}.gal p{color:var(--mute);padding:40px 0}.gal .x{position:fixed;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:1px solid #fff8;background:#0008;color:#fff;font-size:22px;cursor:pointer}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #fff9}100%{box-shadow:0 0 0 20px #fff0}}
 @media(min-width:900px){
  .bg{display:block}.vwrap{inset:auto;left:50%;top:50%;width:min(90vw,calc(80vh*16/9));height:auto;aspect-ratio:16/9;transform:translate(-50%,-50%);border-radius:16px;box-shadow:0 30px 80px #000a}
@@ -96,20 +100,33 @@ SCENES.forEach((s,i)=>{
   +(s.text?'<p>'+s.text+'</p>':"")+(s.hint?'<div class="hint">'+s.hint+' ↓</div>':"")+'</div>';
  if(s.tour)tour(d,s);story.appendChild(d);
 });
+/* ===== CLICK-THROUGH TOUR: edit stages here ===== */
+const STAGES=[
+ {video:"assets/intro.mp4",spots:[{label:"Veranda",x:.5,y:.62,go:1}]},
+ {video:"assets/veranda.mp4",spots:[{label:"Living room",x:.5,y:.45,go:2}]},
+ {video:"assets/living.mp4",spots:[{label:"Kitchen",x:.18,y:.55,show:"kitchen"},{label:"Bedroom",x:.82,y:.5,show:"bedroom"}]}
+];
+const GALLERY={bedroom:{title:"Bedroom",imgs:["bedroom","corner","detail"]},kitchen:{title:"Kitchen",imgs:[],note:"Kitchen walkthrough coming soon."}};
 function tour(d,s){
- d.querySelectorAll(".main").forEach(e=>e.remove());
+ d.querySelectorAll(".main").forEach(e=>e.remove());d.querySelector(".cap").style.display="none";
  const w=document.createElement("div");w.className="vwrap";
- w.innerHTML='<video class="vid" src="'+s.video+'" poster="'+IMG[s.img]+'" muted playsinline preload="auto"></video><div class="light"></div><div class="np"><button class="play">▶ Play intro</button><button class="skip">Skip</button></div><button class="dot" aria-label="Light up the veranda"><i></i><span></span></button>';
+ w.innerHTML='<video class="vid" poster="'+IMG[s.img]+'" muted playsinline preload="auto"></video><div class="fade"></div><div class="np"><button class="play">▶ Play</button><button class="skip">Skip</button></div><div class="spots"></div><button class="back" hidden>← Back</button>';
  d.insertBefore(w,d.querySelector(".shade"));
- const v=w.querySelector("video"),dot=w.querySelector(".dot"),lab=dot.querySelector("span");let phase=0;
- const place=()=>{const r=w.getBoundingClientRect(),vw=v.videoWidth||1280,vh=v.videoHeight||720,sc=Math.max(r.width/vw,r.height/vh);w.style.setProperty("--x",((r.width-vw*sc)/2+.5*vw*sc)+"px");w.style.setProperty("--y",((r.height-vh*sc)/2+.4*vh*sc)+"px")};
- const ready=()=>{w.classList.add("ready");lab.textContent="Tap to light up the veranda"};
- v.addEventListener("loadedmetadata",place);addEventListener("resize",place);requestAnimationFrame(place);
- let tried=0;v.addEventListener("ended",ready);v.addEventListener("playing",()=>w.classList.remove("needplay"));v.addEventListener("error",()=>{if(tried++)return ready();fetch(s.video).then(r=>r.blob()).then(b=>{v.src=URL.createObjectURL(b);v.load();v.play().catch(()=>w.classList.add("needplay"))}).catch(ready)});
+ STAGES.slice(1).forEach(t=>{const l=document.createElement("link");l.rel="preload";l.as="video";l.href=t.video;document.head.appendChild(l)});
+ const v=w.querySelector("video"),sp=w.querySelector(".spots"),fd=w.querySelector(".fade"),bk=w.querySelector(".back");let cur=0,hist=[];
+ const pos=(x,y)=>{const r=w.getBoundingClientRect(),vw=v.videoWidth||1280,vh=v.videoHeight||720,sc=Math.max(r.width/vw,r.height/vh);return[(r.width-vw*sc)/2+x*vw*sc,(r.height-vh*sc)/2+y*vh*sc]};
+ const place=()=>sp.querySelectorAll(".dot").forEach(b=>{const[x,y]=pos(+b.dataset.x,+b.dataset.y);b.style.left=x+"px";b.style.top=y+"px"});
+ const ready=()=>{sp.innerHTML="";STAGES[cur].spots.forEach(o=>{const b=document.createElement("button");b.className="dot";b.dataset.x=o.x;b.dataset.y=o.y;b.innerHTML="<i></i><span>"+o.label+"</span>";b.onclick=()=>o.show?openG(o.show):go(o.go);sp.appendChild(b)});place();w.classList.add("ready");bk.hidden=!hist.length};
+ const load=(i,play)=>{cur=i;w.classList.remove("ready");v.src=STAGES[i].video;v.load();if(play)v.play().catch(()=>w.classList.add("needplay"))};
+ const go=i=>{hist.push(cur);bk.hidden=true;w.classList.remove("ready");fd.classList.add("on");setTimeout(()=>{load(i,true);v.addEventListener("playing",()=>fd.classList.remove("on"),{once:true});setTimeout(()=>fd.classList.remove("on"),1500)},350)};
+ bk.onclick=()=>{const i=hist.pop();fd.classList.add("on");setTimeout(()=>{load(i,false);v.addEventListener("loadeddata",()=>{v.currentTime=Math.max(0,v.duration-.05)},{once:true});v.addEventListener("seeked",()=>{fd.classList.remove("on");ready()},{once:true})},350)};
+ v.addEventListener("loadedmetadata",place);addEventListener("resize",place);
+ v.addEventListener("ended",ready);v.addEventListener("playing",()=>w.classList.remove("needplay"));v.addEventListener("error",ready);
  w.querySelector(".play").onclick=()=>{w.classList.remove("needplay");v.play().catch(ready)};w.querySelector(".skip").onclick=()=>{w.classList.remove("needplay");v.pause();ready()};
- dot.onclick=()=>{if(!phase){phase=1;w.classList.add("lit");lab.textContent="Step into the veranda →"}else d.nextElementSibling.scrollIntoView({behavior:"smooth"})};
- new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){place();if(!w.classList.contains("ready")){v.play().catch(()=>w.classList.add("needplay"));setTimeout(()=>{if(v.paused&&!v.ended&&!w.classList.contains("ready"))w.classList.add("needplay")},2500)}}}),{root:story,threshold:.6}).observe(d);
+ load(0,false);let started=0;
+ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!started){started=1;v.play().catch(()=>w.classList.add("needplay"));setTimeout(()=>{if(v.paused&&!v.ended&&!w.classList.contains("ready"))w.classList.add("needplay")},2500)}}),{root:story,threshold:.6}).observe(d);
 }
+function openG(k){const g=GALLERY[k],o=document.createElement("div");o.className="gal";o.innerHTML='<button class="x" aria-label="Close">×</button><h3>'+g.title+'</h3><div class="gi">'+(g.imgs.map(i=>'<img src="'+IMG[i]+'" alt="'+g.title+'">').join("")||'<p>'+g.note+'</p>')+'</div>';o.onclick=e=>{if(e.target===o||e.target.className==="x")o.remove()};document.body.appendChild(o)}
 const info=document.createElement("section");info.className="scene end info";info.setAttribute("aria-label","The stay");
 info.innerHTML='<div class="step">The stay</div><h2>An entire private 1BHK</h2><p>Architect-curated, in a quiet lane in Hennur, Bengaluru.</p><ul class="facts"><li>A large covered verandah</li><li>Living room</li><li>Bedroom with a queen bed</li><li>Bathroom</li><li>Kitchen with a fridge and water purifier</li></ul><div class="who">Couples · Solo travellers · Remote workers · Short city stays</div><p class="addr">Satyam Greens, 6th Cross, Mallappa Layout, DVR Layout, Hennur Gardens, Bengaluru 560113</p><a class="btn alt" target="_blank" rel="noopener" href="'+CONFIG.maps+'">Open in Google Maps</a>';
 story.appendChild(info);
