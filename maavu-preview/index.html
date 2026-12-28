@@ -142,7 +142,7 @@ scenes.forEach(s=>io.observe(s));
 story.focus({preventScroll:true});
 </script>
 <style>
-#v3dBtn{position:fixed;right:16px;bottom:90px;z-index:9998;width:56px;height:56px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:#222;font:700 15px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+#v3dBtn{position:fixed;right:15px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:9998;width:56px;height:56px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:#222;font:700 15px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
 #v3dBtn span{display:block;font-size:9px;font-weight:500;margin-top:2px}
 #v3dPop{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:none}
 #v3dPop.on{display:block}
